@@ -16,6 +16,17 @@ import {
   Octagon
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import dynamic from "next/dynamic";
+
+const Map = dynamic(() => import("@/components/Map"), { 
+  ssr: false,
+  loading: () => <div className="w-full h-64 bg-neutral-900 animate-pulse rounded-2xl border border-neutral-800 flex items-center justify-center text-neutral-500">Loading Map...</div>
+});
+
+const VisionFeed = dynamic(() => import("@/components/VisionFeed"), { 
+  ssr: false,
+  loading: () => <div className="w-full h-64 bg-neutral-900 animate-pulse rounded-3xl border border-neutral-800 flex items-center justify-center text-neutral-500">Initializing VisionGuard AI...</div>
+});
 
 export default function Dashboard() {
   const [activeAlert, setActiveAlert] = useState<string | null>(null);
@@ -25,6 +36,7 @@ export default function Dashboard() {
   const [espIP, setEspIP] = useState("10.46.201.95"); 
   const [isConnected, setIsConnected] = useState(false);
   const [isPinging, setIsPinging] = useState(false);
+  const [location, setLocation] = useState({ lat: 40.7128, lng: -74.0060 });
 
   // Connection Heartbeat
   useEffect(() => {
@@ -180,24 +192,23 @@ export default function Dashboard() {
 
           {/* Telemetry Cards */}
           <div className="grid grid-cols-2 gap-6">
-            <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <MapPin className="text-purple-400 w-5 h-5" />
-                <h3 className="text-neutral-300 font-semibold">Live Location</h3>
+            <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6 flex flex-col">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <MapPin className="text-purple-400 w-5 h-5" />
+                  <h3 className="text-neutral-300 font-semibold">Live Location</h3>
+                </div>
+                <div className="flex gap-4 text-[10px] font-mono text-neutral-500 uppercase tracking-wider">
+                  <span>Lat: {location.lat.toFixed(4)}</span>
+                  <span>Lng: {location.lng.toFixed(4)}</span>
+                </div>
               </div>
-              <div className="flex flex-col gap-2">
-                <div className="bg-neutral-950 rounded-lg p-4 font-mono text-sm text-neutral-400 flex items-center justify-between">
-                  <span>LAT:</span>
-                  <span className="text-white">40.7128° N</span>
-                </div>
-                <div className="bg-neutral-950 rounded-lg p-4 font-mono text-sm text-neutral-400 flex items-center justify-between">
-                  <span>LNG:</span>
-                  <span className="text-white">74.0060° W</span>
-                </div>
+              <div className="flex-1 min-h-[300px]">
+                <Map lat={location.lat} lng={location.lng} />
               </div>
             </div>
 
-            <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6">
+            <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6">
               <div className="flex items-center gap-3 mb-4">
                 <Radio className="text-blue-400 w-5 h-5" />
                 <h3 className="text-neutral-300 font-semibold">Last SMS Status</h3>
@@ -217,22 +228,8 @@ export default function Dashboard() {
           </div>
 
           {/* Video / Vision Feed Placeholder */}
-          <div className="bg-neutral-900 border border-neutral-800 rounded-3xl overflow-hidden aspect-video relative group flex items-center justify-center">
-             <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-30 grayscale mix-blend-overlay"></div>
-             <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-transparent to-neutral-950/20"></div>
-             
-             {/* Target Reticle UI elements */}
-             <div className="absolute top-8 left-8 w-16 h-16 border-t-2 border-l-2 border-blue-500/50 rounded-tl-xl" />
-             <div className="absolute top-8 right-8 w-16 h-16 border-t-2 border-r-2 border-blue-500/50 rounded-tr-xl" />
-             <div className="absolute bottom-8 left-8 w-16 h-16 border-b-2 border-l-2 border-blue-500/50 rounded-bl-xl" />
-             <div className="absolute bottom-8 right-8 w-16 h-16 border-b-2 border-r-2 border-blue-500/50 rounded-br-xl" />
-             
-             <div className="relative z-10 text-center flex flex-col items-center">
-                <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse shadow-[0_0_15px_rgba(239,68,68,0.8)] mb-3"></div>
-                <p className="font-mono text-sm text-neutral-300 tracking-[0.2em] bg-neutral-950/80 px-4 py-2 rounded-lg border border-neutral-800/50 backdrop-blur-sm">
-                  VISIONGUARD AI FEED ONLINE
-                </p>
-             </div>
+          <div className="aspect-video relative">
+             <VisionFeed />
           </div>
           
         </div>

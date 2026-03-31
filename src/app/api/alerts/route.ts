@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     
     // In a production app, verify the token and store in a database.
     // Here we just store the most recent alert in memory.
-    if (data.token === 'secret_token_123') {
+    if (data.token === process.env.DASHBOARD_API_TOKEN) {
       latestAlert = {
         type: data.type,
         severity: data.severity,
