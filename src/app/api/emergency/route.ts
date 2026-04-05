@@ -25,8 +25,8 @@ export async function POST(req: Request) {
         'Authorization': `Basic ${auth}`,
       },
       body: new URLSearchParams({
-        From: TWILIO_FROM_NUMBER,
-        To: EMERGENCY_TARGET_NUMBER,
+        From: TWILIO_FROM_NUMBER || '',
+        To: EMERGENCY_TARGET_NUMBER || '',
         Body: message,
       }),
     });
